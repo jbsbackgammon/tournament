@@ -5,44 +5,45 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="eJBSから対戦表を取り込み、8・16・32・64枠のトーナメント表をPNGで作成。">
   <title>トーナメント表作成</title>
-    <link rel="stylesheet" href="./style.css?v=202612091100">
+  <link rel="stylesheet" href="https://jbsbackgammon.github.io/common/ui.css">
+  <link rel="stylesheet" href="./style.css?v=202612091103">
   <link rel="icon" href="https://jbsbackgammon.github.io/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="https://jbsbackgammon.github.io/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="https://jbsbackgammon.github.io/apple-touch-icon.png">
 </head>
-<body>
+<body class="jbsui">
   <main class="workspace">
     <div class="top-layout">
     <aside class="controls" aria-label="大会の設定">
       <section>
         <h2>入力</h2><div class="input-grid"><div>
-        <div class="row input-actions-row input-size-row"><select aria-label="枠数" id="source-size"><option value="8">8枠</option><option value="16" selected>16枠</option><option value="32">32枠</option><option value="64">64枠</option></select><button id="new-tournament">新規作成</button></div>
+        <div class="row input-actions-row input-size-row"><select class="jbsui-select" aria-label="枠数" id="source-size"><option value="8">8枠</option><option value="16" selected>16枠</option><option value="32">32枠</option><option value="64">64枠</option></select><button class="jbsui-button" id="new-tournament">新規作成</button></div>
         <textarea aria-label="eJBSソースを貼り付け" id="source-text" rows="3" spellcheck="false" placeholder="eJBSコード貼付"></textarea>
-        <div class="row input-actions-row"><button class="dark" id="import-source">eJBS取込</button><label class="button" for="open-json">JSON取込</label><input hidden type="file" id="open-json" accept=".json"><button id="history-load">設定呼出</button></div>
+        <div class="row input-actions-row"><button class="jbsui-button jbsui-button--primary" id="import-source">eJBS取込</button><label class="jbsui-button file-action" for="open-json">JSON取込</label><input hidden type="file" id="open-json" accept=".json"><button class="jbsui-button" id="history-load">設定呼出</button></div>
       </div></div>
       </section>
       <section class="output-section"><h2>出力</h2><div class="output-grid">
-        <div class="row output-format-row"><select aria-label="出力枠数" id="output-size"><option value="8">8枠</option><option value="16" selected>16枠</option><option value="32">32枠</option><option value="64">64枠</option></select><select aria-label="出力サイズ" id="format"><option value="hd">1920 × 1080 px（WEB横）</option><option value="a5">2480 × 1748 px（A5横）</option><option value="a4">2480 × 3508 px（A4縦）</option></select></div>
+        <div class="row output-format-row"><select class="jbsui-select" aria-label="出力枠数" id="output-size"><option value="8">8枠</option><option value="16" selected>16枠</option><option value="32">32枠</option><option value="64">64枠</option></select><select class="jbsui-select" aria-label="出力サイズ" id="format"><option value="hd">1920 × 1080 px（WEB横）</option><option value="a5">2480 × 1748 px（A5横）</option><option value="a4">2480 × 3508 px（A4縦）</option></select></div>
         </div><div id="dimensions" class="help"></div>
-        <div class="export-actions"><button id="export-png" class="primary">PNG出力</button><button id="save-json">JSON出力</button><button id="save-settings">設定保存</button></div>
+        <div class="export-actions"><button id="export-png" class="jbsui-button jbsui-button--primary">PNG出力</button><button class="jbsui-button" id="save-json">JSON出力</button><button class="jbsui-button" id="save-settings">設定保存</button></div>
       </section>
     </aside>
-    <section class="preview-surface" aria-label="トーナメント表"><div id="preview"></div></section>
+    <section class="preview-surface jbsui-preview" aria-label="トーナメント表"><div id="preview" class="jbsui-canvas-preview"></div></section>
     </div>
     <div id="notice" role="status" aria-live="polite"></div>
     <div class="editing-layout">
       <section class="editor-section">
-        <div class="editor-heading"><h2>編集</h2><div class="editor-options"><label class="check"><input id="show-notes" type="checkbox">選手補足</label><label class="check"><input id="show-result-notes" type="checkbox">結果補足</label><label class="check"><input id="show-match-notes" type="checkbox">試合補足</label><label class="check"><input id="show-losers-gray" type="checkbox">敗者非活性</label><label class="check"><input id="show-titles" type="checkbox">五大タイトル</label><label class="check"><input id="show-bottom-margin" type="checkbox">下余白</label><label class="check"><input id="show-logo" type="checkbox" checked>JBSロゴ</label><label class="check"><input id="show-decoration" type="checkbox" checked>装飾</label></div></div>
-        <div class="editor-meta-row"><label>ラウンド<select id="edit-round"></select></label><label class="edition">回次等<input id="edition" maxlength="40"></label><label class="title-picker-label">大会名<div class="title-picker"><button type="button" id="master-toggle">選択</button><input id="title" maxlength="100"><select id="tournament-master" aria-label="大会名マスタ" size="7" hidden></select></div></label><label>優勝文字<input id="champion-label" maxlength="40"></label><label class="accent-field">メインカラー<input id="accent" type="text" inputmode="text" maxlength="7" aria-label="メインカラーコード"><span class="accent-swatch" id="accent-swatch"></span></label></div>
+        <div class="editor-heading"><h2>編集</h2><div class="editor-options"><label class="check jbsui-check"><input id="show-notes" type="checkbox">選手補足</label><label class="check jbsui-check"><input id="show-result-notes" type="checkbox">結果補足</label><label class="check jbsui-check"><input id="show-match-notes" type="checkbox">試合補足</label><label class="check jbsui-check"><input id="show-losers-gray" type="checkbox">敗者非活性</label><label class="check jbsui-check"><input id="show-titles" type="checkbox">五大タイトル</label><label class="check jbsui-check"><input id="show-bottom-margin" type="checkbox">下余白</label><label class="check jbsui-check"><input id="show-logo" type="checkbox" checked>JBSロゴ</label><label class="check jbsui-check"><input id="show-decoration" type="checkbox" checked>装飾</label></div></div>
+        <div class="editor-meta-row"><label class="jbsui-field"><span>ラウンド</span><select id="edit-round"></select></label><label class="edition jbsui-field"><span>回次等</span><input id="edition" maxlength="40"></label><label class="title-picker-label jbsui-field"><span>大会名</span><div class="title-picker jbsui-preset-picker"><button class="jbsui-preset-button" type="button" id="master-toggle">選択</button><input id="title" maxlength="100"><select class="jbsui-combo-menu" id="tournament-master" aria-label="大会名マスタ" size="7" hidden></select></div></label><label class="jbsui-field"><span>優勝文字</span><input id="champion-label" maxlength="40"></label><label class="accent-field jbsui-field"><span>メインカラー</span><div class="accent-control jbsui-color-control"><input class="jbsui-hex-input" id="accent" type="text" inputmode="text" maxlength="7" aria-label="メインカラーコード"><span class="accent-swatch jbsui-color-swatch" id="accent-swatch"></span></div></label></div>
         <div id="players-editor" class="players-grid"></div>
         <div id="titles-editor" hidden></div>
       </section>
     </div>
   </main>
-  <dialog id="replace-dialog"><h2>現在の大会データを置き換えますか？</h2><p>必要な場合はキャンセルして「設定保存」または「JSON出力」を行ってください。</p><form method="dialog"><button value="cancel">キャンセル</button><button value="replace" class="dark">置き換える</button></form></dialog>
-  <dialog id="history-dialog"><h2>設定呼出</h2><select id="history-select" size="8"></select><form method="dialog"><button value="cancel">キャンセル</button><button value="load" class="dark">呼び出す</button></form></dialog>
+  <dialog class="jbsui-dialog" id="replace-dialog"><div class="jbsui-dialog-head"><h2>現在の大会データを置き換えますか？</h2></div><div class="dialog-content"><p>必要な場合はキャンセルして「設定保存」または「JSON出力」を行ってください。</p><form method="dialog"><button class="jbsui-button" value="cancel">キャンセル</button><button value="replace" class="jbsui-button jbsui-button--primary">置き換える</button></form></div></dialog>
+  <dialog class="jbsui-dialog jbsui-settings-dialog" id="history-dialog"><div class="jbsui-dialog-head"><h2>設定呼出</h2></div><div class="dialog-content"><select class="jbsui-select" id="history-select" size="8"></select><form method="dialog"><button class="jbsui-button" value="cancel">キャンセル</button><button value="load" class="jbsui-button jbsui-button--primary">呼び出す</button></form></div></dialog>
   <script src="https://jbsbackgammon.github.io/common/brand.js?v=6"></script>
-  <script type="module" src="./src/app.js?v=202612091100"></script>
+  <script type="module" src="./src/app.js?v=202612091103"></script>
 </body>
 </html>
 
