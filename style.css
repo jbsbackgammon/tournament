@@ -13,7 +13,7 @@ body { margin: 0; }
 .controls h2, .editor-section h2 { margin: 0 0 var(--space-12); font-size: var(--font-size-20); font-weight: var(--font-weight-action); }
 .row, .export-actions { display: flex; gap: var(--space-8); align-items: stretch; }
 .input-actions-row > :is(button, .file-action, select), .export-actions > button { flex: 1 1 0; min-width: 0; }
-.input-actions-row > button, .file-action, .export-actions > button { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--space-4); white-space: nowrap; }
+.jbsui .input-actions-row > button, .jbsui .file-action, .jbsui .export-actions > button { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--space-4); white-space: nowrap; }
 .input-size-row { margin-bottom: var(--space-8); }
 #source-text { display: block; width: 100%; margin: 0 0 var(--space-8); resize: vertical; min-height: calc(3 * var(--height-label) + 2 * var(--space-8)); padding: var(--space-8) var(--space-12); border: var(--width-border) solid var(--color-85); border-radius: var(--radius); background: var(--color-100); color: var(--color-25); font-family: var(--font-family); font-size: var(--font-size-16); line-height: 1.5; outline: none; }
 #source-text:focus { border-color: var(--color-60); }
@@ -50,7 +50,7 @@ html[data-jbsui-keyboard-focus] #source-text:focus-visible { outline: var(--widt
 .jbsui .player-fields:has(.note), .jbsui .player-fields:has(.result-note) { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .jbsui .player-fields:has(.note):has(.result-note) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .jbsui .player-fields input, .jbsui .match-note-field input { min-width: 0; padding-inline: var(--space-4); }
-.player-row > button { width: 48px; padding-inline: var(--space-4); }
+.jbsui .player-row > button { width: 48px; padding-inline: var(--space-4); }
 /* Winner and loser are tournament-specific semantic states. */
 .jbsui .player-row > .is-winner { color: #b72531; background: #fff0f1; border-color: #e8a7ac; }
 .jbsui .player-row > .is-loser { color: var(--color-60); background: var(--color-95); border-color: var(--color-85); }
