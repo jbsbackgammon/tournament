@@ -82,7 +82,10 @@ const tournamentLabel = snapshot => [snapshot.edition, snapshot.title].filter(Bo
 const historyKey = 'tournament-history-v1';
 function readHistory() { try { const value = JSON.parse(localStorage.getItem(historyKey) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } }
 function writeHistory(entry) { const items = [entry, ...readHistory().filter(item => item.id !== entry.id)].slice(0, 100); localStorage.setItem(historyKey, JSON.stringify(items)); }
-function renderHistory() { const select = $('history-select'); const items = readHistory(); select.innerHTML = items.length ? items.map((item, i) => `<option value="${i}">${esc(item.label)}</option>`).join('') : '<option value="">履歴はありません</option>'; }
+function saveSettings(snapshot, settings, savedRound = 0, savedAt = new Date()) {
+  writeHistory({ id: `${savedAt.getTime()}-${Math.random()}`, label: `${formatHistoryTimestamp(savedAt)}｜${tournamentLabel(snapshot)}`, state: snapshot, view: settings, editRound: savedRound });
+}
+function renderHistory() { const select = $('history-select'); const items = readHistory(); select.innerHTML = items.length ? items.map((item, i) => `<option value="${i}">${esc(item.label)}</option>`).join('') : '<option value="">保存された設定はありません</option>'; }
 
 function preview() {
   $('preview').innerHTML = renderBracket(state, view);
@@ -283,12 +286,31 @@ $('save-json').addEventListener('click', () => {
   downloadBlob(new Blob([JSON.stringify({ ...state, view }, null, 2)], { type: 'application/json' }), `tournament_${safeFilename(`${label}_${formatFileTimestamp(exportedAt)}`)}.json`);
   dirty = false; note('大会データを保存しました。');
 });
+$('save-settings').addEventListener('click', () => {
+  try {
+    saveSettings(structuredClone(state), { ...view }, editRound);
+    dirty = false;
+    note('設定を保存しました。');
+  } catch (error) { note(`設定を保存できませんでした。${error.message}`, true); }
+});
 $('history-load').addEventListener('click', () => { renderHistory(); $('history-dialog').showModal(); });
 $('history-dialog').addEventListener('close', async () => {
   if ($('history-dialog').returnValue !== 'load') return;
-  const item = readHistory()[Number($('history-select').value)];
+  const selected = $('history-select').value;
+  if (selected === '') return;
+  const item = readHistory()[Number(selected)];
   if (!item || !await mayReplace()) return;
-  state = validateTournament(item.state); view = item.view; autoFormatForSize(state.size); editRound = 0; dirty = false; syncControls(); note('履歴を呼び出しました。');
+  try {
+    const next = validateTournament(item.state);
+    const displaySize = SIZES.includes(item.view?.displaySize) && item.view.displaySize <= next.size ? item.view.displaySize : initialDisplaySize(next.size);
+    const format = displaySize === 64 ? 'a4' : item.view?.format === 'a4' && displaySize >= 32 ? 'a4' : item.view?.format === 'a5' ? 'a5' : 'hd';
+    state = next;
+    view = { displaySize, format, orientation: orientationFor(format) };
+    editRound = Number.isInteger(item.editRound) && item.editRound >= 0 && item.editRound < state.rounds.length ? item.editRound : Math.log2(state.size / displaySize);
+    dirty = false;
+    syncControls();
+    note('設定を呼び出しました。');
+  } catch (error) { note(`設定を呼び出せませんでした。${error.message}`, true); }
 });
 $('open-json').addEventListener('change', async event => {
   const file = event.target.files[0];
@@ -309,12 +331,12 @@ $('export-png').addEventListener('click', async () => {
   $('export-png').disabled = true;
   try {
     // Capture an immutable snapshot so settings cannot change the filename mid-export.
-    const snapshot = structuredClone(state), settings = { ...view };
+    const snapshot = structuredClone(state), settings = { ...view }, savedRound = editRound;
     const blob = await exportPng(snapshot, settings);
     const exportedAt = new Date();
     const label = tournamentLabel(snapshot);
     downloadBlob(blob, `tournament_${safeFilename(`${label}_${formatFileTimestamp(exportedAt)}`)}.png`);
-    writeHistory({ id: `${Date.now()}-${Math.random()}`, label: `${formatHistoryTimestamp(exportedAt)}｜${label}`, state: snapshot, view: settings });
+    saveSettings(snapshot, settings, savedRound, exportedAt);
     note('PNGを書き出しました。');
   } catch (error) { note(`PNGを書き出せませんでした。${error.message}`, true); }
   finally { $('export-png').disabled = false; }

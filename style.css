@@ -93,3 +93,6 @@ body,button,input,textarea,select{font-family:"Noto Sans JP","Yu Gothic","Meiryo
 
 #history-dialog{width:min(760px,calc(100vw - 32px));max-width:760px}
 
+
+/* Keep all three output actions on one row. */
+.export-actions button{flex:1 1 0;min-width:0;padding-inline:6px}
